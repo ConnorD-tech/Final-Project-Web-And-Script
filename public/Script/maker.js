@@ -1,62 +1,99 @@
-  //Submit Taken from https://www.youtube.com/shorts/ho_30dN-GMM
-  const form = document.getElementById('contactForm');
-  
-  //const submit = document.getElementById('submit');
+const form = document.getElementById('contactForm');
 
-  let uniqueId = (form.length-2)/2
-  //console.log((form.length-2)/2)
+if (form) {
+  const questionsContainer = document.getElementById('questions');
+  const errorMessage = document.getElementById('saveError');
+  let questionNumber = 0;
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const data = new FormData(e.target);
-    const entries = Object.fromEntries(data.entries());
-    console.log(entries)
+  function createQuestionCard(type, label) {
+    questionNumber += 1;
+
+    const card = document.createElement('fieldset');
+    card.className = 'question-card mb-3';
+    card.dataset.type = type;
+
+    const legend = document.createElement('legend');
+    legend.textContent = `${label} ${questionNumber}`;
+    card.appendChild(legend);
+
+    const promptLabel = document.createElement('label');
+    promptLabel.textContent = 'Question';
+    promptLabel.className = 'form-label';
+
+    const prompt = document.createElement('input');
+    prompt.type = 'text';
+    prompt.className = 'form-control question-prompt mb-2';
+    prompt.placeholder = 'Enter the question';
+    prompt.required = true;
+
+    card.append(promptLabel, prompt);
+    return card;
+  }
+
+  function addOption(optionsContainer) {
+    const option = document.createElement('input');
+    option.type = 'text';
+    option.className = 'form-control question-option mb-2';
+    option.placeholder = 'Enter an answer option';
+    option.required = true;
+    optionsContainer.appendChild(option);
+  }
+
+  document.getElementById('addInput').addEventListener('click', () => {
+    questionsContainer.appendChild(
+      createQuestionCard('shortAnswer', 'Short-answer question')
+    );
   });
 
-  document.getElementById("addInput").addEventListener("click", () => {
-    uniqueId++;
+  document.getElementById('addCheckbox').addEventListener('click', () => {
+    const card = createQuestionCard('multipleChoice', 'Multiple-choice question');
+    const optionsContainer = document.createElement('div');
+    optionsContainer.className = 'question-options';
+    addOption(optionsContainer);
+    addOption(optionsContainer);
 
-    const input = document.createElement("input");
-    input.id = 'input';
-    input.type = 'text';
-    input.placeholder = 'No need to fill out'
+    const addOptionButton = document.createElement('button');
+    addOptionButton.type = 'button';
+    addOptionButton.className = 'btn btn-secondary btn-sm mb-3';
+    addOptionButton.textContent = 'Add option';
+    addOptionButton.addEventListener('click', () => addOption(optionsContainer));
 
-    const question = document.createElement("input");
-    question.id = 'question' + uniqueId;
-    question.name = 'question' + uniqueId;
-    question.type = 'text';
-    question.placeholder = 'Put Question Here'
-
-    const lineBreak = document.createElement('br');
-
-    const contactForm = document.getElementById('contactForm');
-    contactForm.appendChild(input);
-    contactForm.appendChild(question);
-    contactForm.insertBefore(question, submit);
-    contactForm.insertBefore(input, submit);
-    contactForm.insertBefore(lineBreak, submit);
+    card.append(optionsContainer, addOptionButton);
+    questionsContainer.appendChild(card);
   });
 
-  document.getElementById("addCheckbox").addEventListener("click", () => {
-    uniqueId++;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorMessage.hidden = true;
 
-    const checkbox = document.createElement("input");
-    checkbox.id = 'checkbox';
-    checkbox.name = 'checkbox' + uniqueId;
-    checkbox.type = "checkbox";
-    
+    const questions = Array.from(
+      questionsContainer.querySelectorAll('.question-card')
+    ).map((card) => ({
+      type: card.dataset.type,
+      prompt: card.querySelector('.question-prompt').value.trim(),
+      options: Array.from(card.querySelectorAll('.question-option'))
+        .map((option) => option.value.trim())
+    }));
 
-    const input = document.createElement("input");
-    input.id = 'checkbox' + uniqueId;
-    input.type = 'text';
-    input.name = 'checkbox' + uniqueId
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nameOfQuiz: document.getElementById('nameOfQuiz').value.trim(),
+          questions
+        })
+      });
+      const result = await response.json();
 
-    const lineBreak = document.createElement('br');
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to save the quiz.');
+      }
 
-    const contactForm = document.getElementById('contactForm');
-    contactForm.appendChild(checkbox);
-    contactForm.appendChild(input);
-    contactForm.insertBefore(checkbox, submit);
-    contactForm.insertBefore(input, submit);
-    contactForm.insertBefore(lineBreak, submit);
+      window.location.assign(result.redirect);
+    } catch (error) {
+      errorMessage.textContent = error.message;
+      errorMessage.hidden = false;
+    }
   });
+}

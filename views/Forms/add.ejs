@@ -1,0 +1,34 @@
+<%- include ../partials/header.ejs %>
+<%- include ../partials/main_nav.ejs %>
+
+<main id="content" class="container">
+  <h1><%= title %></h1>
+  <form id="contactForm" action="/forms/add" method="POST">
+    <div class="mb-3">
+      <label for="nameOfQuiz" class="form-label">Name of quiz</label>
+      <input
+        type="text"
+        class="form-control"
+        id="nameOfQuiz"
+        name="nameOfQuiz"
+        placeholder="Enter quiz name"
+        required
+      >
+    </div>
+
+    <div id="questions" class="mb-3"></div>
+    <p id="saveError" class="text-danger" role="alert" hidden></p>
+
+    <button type="button" id="addInput" class="btn btn-secondary">
+      Add short-answer question
+    </button>
+    <button type="button" id="addCheckbox" class="btn btn-secondary">
+      Add multiple-choice question
+    </button>
+    <button type="submit" class="btn btn-primary">Save quiz</button>
+    <a href="/forms" class="btn btn-warning">Cancel</a>
+  </form>
+</main>
+
+<script src="/Script/maker.js" defer></script>
+<%- include ../partials/footer.ejs %>

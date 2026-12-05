@@ -6,6 +6,7 @@ let logger = require('morgan');
 
 let indexRouter = require('./routes/index');
 let usersRouter = require('./routes/users');
+let formsRouter = require('./routes/form');
 
 let app = express();
 
@@ -29,7 +30,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(path.join(__dirname, 'node_modules')));
 
-
+app.use('/forms', formsRouter);
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 
