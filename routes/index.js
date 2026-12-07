@@ -1,17 +1,18 @@
 var express = require('express');
 var router = express.Router();
+var Form = require('../models/form');
 
-/* GET home page. */
-//When its "/" go to index.ejs
-router.get('/', function(req, res, next) {
-  res.render('index', { title: 'Home' }); 
-});
+async function renderHome(req, res, next) {
+  try {
+    const FormList = await Form.find();
+    res.render('index', { title: 'Home', FormList });
+  } catch (err) {
+    next(err);
+  }
+}
 
-/* GET home page. */
-//When its "/" go to index.ejs
-router.get('/home', function(req, res, next) {
-  res.render('index', { title: 'Home' }); 
-});
+router.get('/', renderHome);
+router.get('/home', renderHome);
 
 /* GET landing page. */
 //When its "/" go to landingpage.ejs
