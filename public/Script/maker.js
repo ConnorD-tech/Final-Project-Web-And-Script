@@ -5,7 +5,7 @@ if (form) {
   const errorMessage = document.getElementById('saveError');
   let questionNumber = 0;
 
-  function createQuestionCard(type, label) {
+  function createQuestionCard(type, label, promptValue) {
     questionNumber += 1;
 
     const card = document.createElement('fieldset');
@@ -24,33 +24,35 @@ if (form) {
     prompt.type = 'text';
     prompt.className = 'form-control question-prompt mb-2';
     prompt.placeholder = 'Enter the question';
+    prompt.value = promptValue || '';
     prompt.required = true;
 
     card.append(promptLabel, prompt);
     return card;
   }
 
-  function addOption(optionsContainer) {
+  function addOption(optionsContainer, value) {
     const option = document.createElement('input');
     option.type = 'text';
     option.className = 'form-control question-option mb-2';
     option.placeholder = 'Enter an answer option';
+    option.value = value || '';
     option.required = true;
     optionsContainer.appendChild(option);
   }
 
-  document.getElementById('addInput').addEventListener('click', () => {
-    questionsContainer.appendChild(
-      createQuestionCard('shortAnswer', 'Short-answer question')
+  function createMultipleChoiceCard(question) {
+    const card = createQuestionCard(
+      'multipleChoice',
+      'Multiple-choice question',
+      question ? question.prompt : ''
     );
-  });
-
-  document.getElementById('addCheckbox').addEventListener('click', () => {
-    const card = createQuestionCard('multipleChoice', 'Multiple-choice question');
     const optionsContainer = document.createElement('div');
     optionsContainer.className = 'question-options';
-    addOption(optionsContainer);
-    addOption(optionsContainer);
+    const options = question && Array.isArray(question.options)
+      ? question.options
+      : ['', ''];
+    options.forEach((option) => addOption(optionsContainer, option));
 
     const addOptionButton = document.createElement('button');
     addOptionButton.type = 'button';
@@ -60,7 +62,33 @@ if (form) {
 
     card.append(optionsContainer, addOptionButton);
     questionsContainer.appendChild(card);
+  }
+
+  function addSavedQuestion(question) {
+    if (question.type === 'multipleChoice') {
+      createMultipleChoiceCard(question);
+      return;
+    }
+
+    questionsContainer.appendChild(
+      createQuestionCard('shortAnswer', 'Short-answer question', question.prompt)
+    );
+  }
+
+  document.getElementById('addInput').addEventListener('click', () => {
+    questionsContainer.appendChild(
+      createQuestionCard('shortAnswer', 'Short-answer question')
+    );
   });
+
+  document.getElementById('addCheckbox').addEventListener('click', () => {
+    createMultipleChoiceCard();
+  });
+
+  const initialQuestions = form.dataset.initialQuestions;
+  if (initialQuestions) {
+    JSON.parse(initialQuestions).forEach(addSavedQuestion);
+  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

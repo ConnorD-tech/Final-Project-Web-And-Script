@@ -90,49 +90,87 @@ router.get('/edit/:id',async(req,res,next) => {
     try{
         const id = req.params.id;
         const formToEdit = await Form.findById(id);
+
+        if (!formToEdit) {
+            return res.status(404).render('Forms/edit',{
+                title:'Edit Form',
+                form:null
+            });
+        }
+
         res.render('Forms/edit',{
             title:'Edit Form',
-            Form:formToEdit
+            form:formToEdit
         })
     }
     catch(err){
-        console.log(err);
-        res.render('Forms/list',{
-            error:'Error on Server'
-      })
+        next(err);
     } 
 })
 router.post('/edit/:id',async(req,res,next) => {
     try{
-        let id = req.params.id;
-        let updatedForm = Form({
-            "_id":id,
-            "name":req.body.name,
-            "author":req.body.author,
-            "published":req.body.published,
-            "description":req.body.description,
-            "timeToComplete":req.body.timeToComplete,
-            "price":req.body.price
+        const { nameOfQuiz, questions } = req.body || {};
+        if (typeof nameOfQuiz !== 'string' || !nameOfQuiz.trim() ||
+            !Array.isArray(questions) || questions.length === 0) {
+            return res.status(400).json({
+                error: 'Enter a quiz name and add at least one question.'
+            });
+        }
+
+        const savedQuestions = [];
+        for (const question of questions) {
+            if (!question || typeof question.prompt !== 'string' ||
+                !question.prompt.trim()) {
+                return res.status(400).json({
+                    error: 'Every question must have a prompt.'
+                });
+            }
+
+            if (question.type === 'shortAnswer') {
+                savedQuestions.push({
+                    type: question.type,
+                    prompt: question.prompt.trim()
+                });
+                continue;
+            }
+
+            if (question.type !== 'multipleChoice' ||
+                !Array.isArray(question.options) ||
+                question.options.length < 2 ||
+                question.options.some(option =>
+                    typeof option !== 'string' || !option.trim()
+                )) {
+                return res.status(400).json({
+                    error: 'Multiple-choice questions need at least two non-empty options.'
+                });
+            }
+
+            savedQuestions.push({
+                type: question.type,
+                prompt: question.prompt.trim(),
+                options: question.options.map(option => option.trim())
+            });
+        }
+
+        const updatedForm = await Form.findByIdAndUpdate(req.params.id, {
+            nameOfQuiz: nameOfQuiz.trim(),
+            questions: savedQuestions
         });
-        Form.findByIdAndUpdate(id,updatedForm).then(() => {
-            res.redirect('/forms');
-        })
+        if (!updatedForm) {
+            return res.status(404).json({ error: 'Quiz not found.' });
+        }
+        res.json({ redirect: '/forms' });
     }
     catch(err){
-        console.log(err);
-        res.render('Forms/list',{
-            error:'Error on Server'
-      })
+        next(err);
     } 
 })
 /* Delete Operation */
-/*
 router.get('/delete/:id',async(req,res,next) => {
     try{
         let id = req.params.id;
-        Form.deleteOne({_id:id}).then(() => {
-            res.redirect('/forms');
-        })
+        await Form.deleteOne({_id:id});
+        res.redirect('/forms');
     }
     catch(err){
         console.log(err);
@@ -141,5 +179,4 @@ router.get('/delete/:id',async(req,res,next) => {
       })
     }
 })
-*/
 module.exports = router;
