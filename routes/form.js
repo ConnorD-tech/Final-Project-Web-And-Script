@@ -1,8 +1,12 @@
 let express = require('express');
 let router = express.Router();
-
+let mongoose = require('mongoose');
+const passport = require('passport');
+let DB = require('../db');
 // connect my router with my model
 let Form = require('../models/form');
+
+
 
 /* Read Operation */
 router.get('/',async(req,res,next) => {
