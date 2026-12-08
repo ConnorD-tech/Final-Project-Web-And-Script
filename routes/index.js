@@ -37,8 +37,35 @@ router.get('/login', (req, res, next) => {
 
 
 
-router.get('/', renderHome);
-router.get('/home', renderHome);
+router.get('/', async function renderHome(req, res, next) {
+  try {
+    const FormList = await Form.find();
+
+    res.render('index', {
+      title: 'Home',
+      FormList,
+      displayName: req.user ? req.user.displayName : ''
+    });
+
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/home', async function renderHome(req, res, next) {
+  try {
+    const FormList = await Form.find();
+
+    res.render('index', {
+      title: 'Home',
+      FormList,
+      displayName: req.user ? req.user.displayName : ''
+    });
+
+  } catch (err) {
+    next(err);
+  }
+});
 
 
 router.post('/login', (req,res,next) => {
@@ -89,7 +116,7 @@ router.post('/register', async(req, res, next) => {
         });
         await User.register(newUser, req.body.password);
         req.flash('registerMessage', 'Registration successful. Please log in.');
-        res.redirect('/login');
+        res.redirect('/forms');
     }
     catch(err){
       console.log('Error during registration:', err);
@@ -100,7 +127,7 @@ router.post('/register', async(req, res, next) => {
       {
         req.flash('registerMessage', 'Registration failed. Please try again.');
       }
-      return res.redirect('/Auth/register');
+      return res.redirect('/register');
     }
 })
 
@@ -124,7 +151,8 @@ router.get('/landingpage', function(req, res, next) {
 /* GET maker page. */
 //When its "/" go to maker.ejs
 router.get('/maker', function(req, res, next) {
-  res.render('maker', { title: 'Maker' }); 
+  res.render('maker', { title: 'Maker', 
+   displayName: req.user ? req.user.displayName : '' }); 
 });
 
 module.exports = router;

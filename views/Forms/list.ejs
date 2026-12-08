@@ -5,8 +5,10 @@
   <div class="row">
     <div class="offset-md-1 col-md-10">
       <h1>Forms</h1>
-      <a href="/forms/add" class="btn btn-primary mb-3">Add New Quiz</a>
-
+      <% if (typeof displayName == 'string' && displayName) {%>
+        <a href="/forms/add" class="btn btn-primary mb-3">Add New Quiz</a>
+        <br>
+        <% } %>
       <% if (FormList.length === 0) { %>
         <p>No quizzes have been created yet.</p>
       <% } %>
@@ -59,9 +61,13 @@
               <% } %>
             <% } %>
             <div class="text-end mb-3">
+              <% if (typeof displayName == 'string' && displayName) {%>
               <a href="/forms/edit/<%= quiz._id %>" class="btn btn-sm btn-warning">
                 <i class="fas fa-edit"></i> Edit
               </a>
+              <% } %>
+              
+              <% if (typeof displayName == 'string' && displayName) {%>
               <a
                 href="/forms/delete/<%= quiz._id %>"
                 class="btn btn-sm btn-danger"
@@ -69,6 +75,7 @@
               >
                 <i class="fas fa-trash"></i> Delete
               </a>
+              <% } %>
             </div>
           </div>
         </section>

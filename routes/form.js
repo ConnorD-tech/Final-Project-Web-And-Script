@@ -5,7 +5,14 @@ const passport = require('passport');
 let DB = require('../db');
 // connect my router with my model
 let Form = require('../models/form');
-
+function requireAuth(req,res,next)
+{
+    if(!req.isAuthenticated())
+    {
+        return res.redirect('/login');
+    }
+    next();
+}
 
 
 /* Read Operation */
@@ -14,6 +21,7 @@ router.get('/',async(req,res,next) => {
         const FormList = await Form.find();
         res.render('Forms/list',{
             title:'Forms',
+            displayName:req.user ? req.user.displayName : '',
             FormList:FormList
         })
     }
@@ -25,7 +33,8 @@ router.get('/',async(req,res,next) => {
 router.get('/add',async(req,res,next) => {
     try{
         res.render('Forms/add',{
-            title:'Add Form'
+            title:'Add Form',
+            displayName:req.user ? req.user.displayName : ''
         });
     }
     catch(err){
@@ -98,6 +107,7 @@ router.get('/edit/:id',async(req,res,next) => {
         if (!formToEdit) {
             return res.status(404).render('Forms/edit',{
                 title:'Edit Form',
+                displayName:req.user ? req.user.displayName : '',
                 form:null
             });
         }
