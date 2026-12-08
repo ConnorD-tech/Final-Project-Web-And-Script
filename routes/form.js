@@ -47,7 +47,7 @@ router.post('/add',async(req,res,next) => {
         if (typeof nameOfQuiz !== 'string' || !nameOfQuiz.trim() ||
             !Array.isArray(questions) || questions.length === 0) {
             return res.status(400).json({
-                error: 'Enter a quiz name and add at least one question.'
+                error: 'Enter a quiz name and one question.'
             });
         }
 
@@ -56,7 +56,7 @@ router.post('/add',async(req,res,next) => {
             if (!question || typeof question.prompt !== 'string' ||
                 !question.prompt.trim()) {
                 return res.status(400).json({
-                    error: 'Every question must have a prompt.'
+                    error: 'Prompt is required.'
                 });
             }
 
@@ -94,7 +94,7 @@ router.post('/add',async(req,res,next) => {
     }
     catch(err){
         console.error(err);
-        res.status(500).json({ error: 'Could not save the quiz. Check the server logs.' });
+        res.status(500).json({ error: 'Could not save the quiz.' });
     } 
 });
 
@@ -127,7 +127,7 @@ router.post('/edit/:id',async(req,res,next) => {
         if (typeof nameOfQuiz !== 'string' || !nameOfQuiz.trim() ||
             !Array.isArray(questions) || questions.length === 0) {
             return res.status(400).json({
-                error: 'Enter a quiz name and add at least one question.'
+                error: 'Enter a quiz name and one question.'
             });
         }
 
@@ -136,7 +136,7 @@ router.post('/edit/:id',async(req,res,next) => {
             if (!question || typeof question.prompt !== 'string' ||
                 !question.prompt.trim()) {
                 return res.status(400).json({
-                    error: 'Every question must have a prompt.'
+                    error: 'Prompt is required.'
                 });
             }
 

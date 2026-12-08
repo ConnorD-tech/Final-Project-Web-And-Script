@@ -4,11 +4,12 @@
 <main class="container">
   <div class="row">
     <div class="offset-md-1 col-md-10">
-      <h1>Forms</h1>
+      <h1>form</h1>
+      <!--Displays no quizzes if none exist-->
       <% if (FormList.length === 0) { %>
         <p>No quizzes have been created yet.</p>
       <% } %>
-
+      <!--Displays the created quizzes-->
       <% for (let count = 0; count < FormList.length; count++) {
         const quiz = FormList[count];
         const questions = Array.isArray(quiz.questions) ? quiz.questions : [];

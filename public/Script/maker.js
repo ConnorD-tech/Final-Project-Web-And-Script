@@ -5,6 +5,7 @@ if (form) {
   const errorMessage = document.getElementById('saveError');
   let questionNumber = 0;
 
+  //Creates a question card for short answer questions
   function createQuestionCard(type, label, promptValue) {
     questionNumber += 1;
 
@@ -31,6 +32,7 @@ if (form) {
     return card;
   }
 
+  //Adds an option input for multiple choice questions
   function addOption(optionsContainer, value) {
     const option = document.createElement('input');
     option.type = 'text';
@@ -41,6 +43,7 @@ if (form) {
     optionsContainer.appendChild(option);
   }
 
+  //Creates a question card for multiple choice questions
   function createMultipleChoiceCard(question) {
     const card = createQuestionCard(
       'multipleChoice',
@@ -64,6 +67,7 @@ if (form) {
     questionsContainer.appendChild(card);
   }
 
+  //Adds a saved question to the form when editing
   function addSavedQuestion(question) {
     if (question.type === 'multipleChoice') {
       createMultipleChoiceCard(question);
@@ -90,6 +94,7 @@ if (form) {
     JSON.parse(initialQuestions).forEach(addSavedQuestion);
   }
 
+  //Handles form submission and sends data to the server
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     errorMessage.hidden = true;
